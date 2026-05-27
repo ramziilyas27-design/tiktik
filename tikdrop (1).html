@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tikdrop — Download TikTok Tanpa Watermark</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --red: #FF3B5C;
+      --red-dark: #e02c4e;
+      --bg: #f7f6f3;
+      --surface: #ffffff;
+      --surface2: #f1f0ec;
+      --border: rgba(0,0,0,0.1);
+      --border2: rgba(0,0,0,0.07);
+      --text: #1a1a1a;
+      --text2: #6b6b6b;
+      --text3: #ababab;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111111;
+        --surface: #1c1c1c;
+        --surface2: #252525;
+        --border: rgba(255,255,255,0.1);
+        --border2: rgba(255,255,255,0.06);
+        --text: #f0f0f0;
+        --text2: #999;
+        --text3: #555;
+        --shadow: 0 2px 12px rgba(0,0,0,0.4);
+      }
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border2);
+      padding: 0 2rem; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo-icon {
+      width: 34px; height: 34px; background: var(--red); border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-logo-text { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: var(--text); }
+    .nav-logo-text span { color: var(--red); }
+    .nav-badge {
+      font-size: 11px; font-weight: 600; font-family: 'Syne', sans-serif;
+      background: rgba(255,59,92,0.12); color: var(--red);
+      padding: 3px 10px; border-radius: 20px;
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 4rem 1.5rem 2.5rem;
+      max-width: 640px; margin: 0 auto;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(34px, 6vw, 54px);
+      font-weight: 800; line-height: 1.1;
+      margin-bottom: 1rem; letter-spacing: -1.5px;
+    }
+    .hero h1 em { font-style: normal; color: var(--red); }
+    .hero p { font-size: 15px; color: var(--text2); line-height: 1.7; max-width: 400px; margin: 0 auto 2rem; }
+
+    /* STEPS */
+    .steps { display: flex; justify-content: center; max-width: 440px; margin: 0 auto 2.5rem; }
+    .step { flex: 1; text-align: center; position: relative; padding: 0 0.5rem; }
+    .step:not(:last-child)::after {
+      content: ''; position: absolute; top: 14px; right: -8px;
+      width: 16px; height: 1px; background: var(--border);
+    }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--surface2); border: 1px solid var(--border);
+      font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; color: var(--text2);
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 0.4rem;
+    }
+    .step-label { font-size: 11px; color: var(--text2); line-height: 1.4; }
+
+    /* INPUT */
+    .input-section { max-width: 640px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+    .input-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.25rem; box-shadow: var(--shadow);
+    }
+    .input-row { display: flex; gap: 10px; }
+    .url-input {
+      flex: 1; height: 48px; padding: 0 16px;
+      font-size: 14px; font-family: 'DM Sans', sans-serif;
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--surface2); color: var(--text);
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s; min-width: 0;
+    }
+    .url-input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(255,59,92,0.12); }
+    .url-input::placeholder { color: var(--text3); }
+    .btn-dl {
+      height: 48px; padding: 0 22px;
+      background: var(--red); color: #fff; border: none;
+      border-radius: var(--radius-sm); font-family: 'Syne', sans-serif;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 8px; white-space: nowrap;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-dl:hover { background: var(--red-dark); }
+    .btn-dl:active { transform: scale(0.97); }
+    .btn-dl:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .hint { font-size: 12px; color: var(--text3); margin-top: 0.75rem; display: flex; align-items: center; gap: 5px; }
+
+    /* ERROR */
+    .error-msg {
+      display: none; margin-top: 0.75rem;
+      background: #fff0f2; border: 1px solid rgba(255,59,92,0.25);
+      border-radius: var(--radius-sm); padding: 0.75rem 1rem;
+      font-size: 13px; color: #c0183a; line-height: 1.5;
+    }
+    @media (prefers-color-scheme: dark) {
+      .error-msg { background: #2a1015; border-color: rgba(255,59,92,0.3); color: #ff8099; }
+    }
+    .error-msg.show { display: block; }
+
+    /* LOADING */
+    .loading-wrap { display: none; text-align: center; padding: 2rem 0; }
+    .loading-wrap.show { display: block; }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid var(--border); border-top-color: var(--red);
+      border-radius: 50%; animation: spin 0.75s linear infinite; margin: 0 auto 0.75rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 14px; color: var(--text2); }
+
+    /* RESULT */
+    .result-area { display: none; margin-top: 1.25rem; }
+    .result-area.show { display: block; }
+    .video-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+    }
+    .video-thumb { width: 100%; height: 220px; background: #111; position: relative; overflow: hidden; }
+    .video-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-fallback { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #1a1a1a; }
+    .wm-badge {
+      position: absolute; top: 12px; right: 12px;
+      background: var(--red); color: #fff;
+      font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+      padding: 4px 12px; border-radius: 20px;
+    }
+    .video-info { padding: 1.25rem 1.5rem; }
+    .video-title {
+      font-size: 15px; font-weight: 500; line-height: 1.5; margin-bottom: 0.5rem; color: var(--text);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .video-meta { font-size: 12px; color: var(--text2); display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dl-btn {
+      height: 44px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      background: var(--surface2); color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500;
+      cursor: pointer; text-decoration: none;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .dl-btn:hover { border-color: var(--red); color: var(--red); background: var(--surface); }
+    .dl-btn.primary { background: var(--red); color: #fff; border-color: var(--red); }
+    .dl-btn.primary:hover { background: var(--red-dark); color: #fff; border-color: var(--red-dark); }
+
+    /* FEATURES */
+    .features { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 3rem auto 0; max-width: 640px; padding: 0 1.5rem 4rem; }
+    .feat { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); padding: 1.25rem 1rem; text-align: center; }
+    .feat-icon { width: 40px; height: 40px; background: rgba(255,59,92,0.1); border-radius: 10px; margin: 0 auto 0.75rem; display: flex; align-items: center; justify-content: center; }
+    .feat-title { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .feat-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+    footer { border-top: 1px solid var(--border2); text-align: center; padding: 1.5rem; font-size: 12px; color: var(--text3); }
+    footer a { color: var(--red); text-decoration: none; }
+
+    @media (max-width: 500px) {
+      .input-row { flex-direction: column; }
+      .btn-dl { width: 100%; justify-content: center; }
+      .dl-grid { grid-template-columns: 1fr; }
+      .features { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.95a8.22 8.22 0 0 0 4.8 1.54V7.05a4.85 4.85 0 0 1-1.03-.36z"/></svg>
+    </div>
+    <span class="nav-logo-text">Tikdrop<span>.id</span></span>
+  </a>
+  <span class="nav-badge">No Watermark</span>
+</nav>
+
+<div class="hero">
+  <h1>Download TikTok<br><em>tanpa watermark</em></h1>
+  <p>Unduh video TikTok dalam kualitas HD secara gratis. Tanpa watermark, tanpa login, tanpa aplikasi tambahan.</p>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div class="step-label">Salin link<br>video TikTok</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-label">Tempel di<br>kolom bawah</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-label">Klik tombol<br>Download</div></div>
+  </div>
+</div>
+
+<div class="input-section">
+  <div class="input-card">
+    <div class="input-row">
+      <input class="url-input" id="urlInput" type="url" placeholder="Tempel link TikTok di sini... (https://vm.tiktok.com/...)" />
+      <button class="btn-dl" id="dlBtn" onclick="handleFetch()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download
+      </button>
+    </div>
+    <div class="hint">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FF3B5C" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Gratis, aman, tidak menyimpan data Anda
+    </div>
+    <div class="error-msg" id="errMsg"></div>
+  </div>
+
+  <div class="loading-wrap" id="loadingWrap">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loadingText">Mengambil info video...</div>
+  </div>
+
+  <div class="result-area" id="resultArea">
+    <div class="video-card">
+      <div class="video-thumb" id="thumbWrap">
+        <div class="thumb-fallback" id="thumbFallback">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="#444"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.95a8.22 8.22 0 0 0 4.8 1.54V7.05a4.85 4.85 0 0 1-1.03-.36z"/></svg>
+        </div>
+        <span class="wm-badge">No Watermark</span>
+      </div>
+      <div class="video-info">
+        <div class="video-title" id="videoTitle">—</div>
+        <div class="video-meta" id="videoMeta"></div>
+        <div class="dl-grid" id="dlGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="features">
+  <div class="feat">
+    <div class="feat-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#FF3B5C"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <div class="feat-title">Tanpa Watermark</div>
+    <div class="feat-desc">Video bersih tanpa logo TikTok</div>
+  </div>
+  <div class="feat">
+    <div class="feat-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF3B5C" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><text x="12" y="13" text-anchor="middle" font-size="6" font-weight="bold" fill="#FF3B5C" stroke="none" font-family="sans-serif">HD</text></svg>
+    </div>
+    <div class="feat-title">Kualitas HD</div>
+    <div class="feat-desc">Resolusi penuh hingga 1080p</div>
+  </div>
+  <div class="feat">
+    <div class="feat-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#FF3B5C"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    </div>
+    <div class="feat-title">Super Cepat</div>
+    <div class="feat-desc">Proses unduh dalam hitungan detik</div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2025 Tikdrop.id &mdash; Powered by <a href="https://ssstik.io" target="_blank">ssstik.io</a> &mdash; Untuk penggunaan pribadi saja</p>
+</footer>
+
+<script>
+  const PROXY = 'http://localhost:8080/proxy';
+
+  function isValidTiktok(url) {
+    return url && (url.includes('tiktok.com') || url.includes('vm.tiktok.com') || url.includes('vt.tiktok.com'));
+  }
+
+  function setLoading(on, text) {
+    document.getElementById('loadingWrap').className = on ? 'loading-wrap show' : 'loading-wrap';
+    if (text) document.getElementById('loadingText').textContent = text;
+    document.getElementById('dlBtn').disabled = on;
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errMsg');
+    el.innerHTML = msg;
+    el.classList.add('show');
+  }
+
+  function hideError() {
+    document.getElementById('errMsg').classList.remove('show');
+  }
+
+  function svgIcon(type) {
+    const icons = {
+      download: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+      music:    `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+      video:    `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
+      photo:    `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+    };
+    return icons[type] || icons.download;
+  }
+
+  function buildButtons(links) {
+    const grid = document.getElementById('dlGrid');
+    grid.innerHTML = '';
+    if (!links.length) {
+      grid.innerHTML = '<p style="font-size:13px;color:var(--text2);grid-column:1/-1;text-align:center;padding:0.5rem 0">Link unduhan tidak ditemukan di halaman ini.</p>';
+      return;
+    }
+    const meta = [
+      { label: 'Video HD (No WM)', icon: 'download', primary: true },
+      { label: 'Video SD',         icon: 'video',    primary: false },
+      { label: 'Audio MP3',        icon: 'music',    primary: false },
+      { label: 'Foto / Slide',     icon: 'photo',    primary: false },
+    ];
+    links.slice(0, 4).forEach((href, i) => {
+      const m = meta[i] || { label: 'Download ' + (i+1), icon: 'download', primary: false };
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = '';
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.className = 'dl-btn' + (m.primary ? ' primary' : '');
+      a.innerHTML = svgIcon(m.icon) + ' ' + m.label;
+      grid.appendChild(a);
+    });
+  }
+
+  async function handleFetch() {
+    hideError();
+    document.getElementById('resultArea').classList.remove('show');
+
+    const url = document.getElementById('urlInput').value.trim();
+    if (!isValidTiktok(url)) {
+      showError('Masukkan link TikTok yang valid. Contoh: <code>https://vm.tiktok.com/xxxxxxxx/</code>');
+      return;
+    }
+
+    setLoading(true, 'Menghubungi server...');
+
+    try {
+      setLoading(true, 'Mengambil info video dari ssstik.io...');
+
+      const resp = await fetch(PROXY, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'url=' + encodeURIComponent(url)
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ error: 'HTTP ' + resp.status }));
+        throw new Error(err.error || 'HTTP ' + resp.status);
+      }
+
+      const html = await resp.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+
+      // Title
+      const titleEl = doc.querySelector('h2, .video-title, .mainlink h2, .tik-description');
+      const title = titleEl ? titleEl.textContent.trim() : 'Video TikTok';
+      document.getElementById('videoTitle').textContent = title || 'Video TikTok';
+
+      // Author
+      const authorEl = doc.querySelector('.author-name, p.nick, .mainlink p, .tik-author');
+      const author = authorEl ? authorEl.textContent.trim() : '';
+      document.getElementById('videoMeta').innerHTML = author
+        ? `<span>${svgIcon('download').replace('15','12').replace('15','12')} ${author}</span>`
+        : '';
+
+      // Thumbnail
+      const thumbEl = doc.querySelector('img.result_img, .tik-left img, img[src*="tiktok"], img[src*="muscdn"]');
+      if (thumbEl && thumbEl.src && !thumbEl.src.startsWith('data:') && !thumbEl.src.startsWith('http://localhost')) {
+        const img = new Image();
+        img.src = thumbEl.src;
+        img.alt = title;
+        img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+        img.onerror = () => img.remove();
+        const wrap = document.getElementById('thumbWrap');
+        wrap.insertBefore(img, wrap.firstChild);
+        document.getElementById('thumbFallback').style.display = 'none';
+      }
+
+      // Extract download links
+      const allLinks = Array.from(doc.querySelectorAll('a[href]'));
+      const dlLinks = [];
+      const seen = new Set();
+      allLinks.forEach(a => {
+        const h = a.getAttribute('href') || '';
+        if (!h || h.startsWith('javascript') || h === '#') return;
+        const isDownload =
+          h.includes('.mp4') || h.includes('.mp3') ||
+          h.includes('tikcdn') || h.includes('muscdn') ||
+          h.includes('snaptik') || h.includes('ssstik') ||
+          a.classList.contains('pure-button') ||
+          a.classList.contains('download_link') ||
+          (a.textContent.toLowerCase().match(/download|unduh|mp4|mp3|video|audio/));
+        if (isDownload && !seen.has(h)) {
+          seen.add(h);
+          dlLinks.push(h);
+        }
+      });
+
+      setLoading(false);
+      buildButtons(dlLinks);
+      document.getElementById('resultArea').classList.add('show');
+      document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    } catch (err) {
+      setLoading(false);
+      if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError') || err.message.includes('fetch')) {
+        showError(`
+          <strong>Server proxy belum berjalan.</strong><br>
+          Buka terminal, masuk ke folder ini, lalu jalankan:<br>
+          <code style="background:rgba(0,0,0,0.1);padding:2px 6px;border-radius:4px;font-family:monospace;">python3 server.py</code><br>
+          Kemudian refresh halaman ini dan coba lagi.
+        `);
+      } else {
+        showError('Gagal mengambil video: ' + err.message);
+      }
+    }
+  }
+
+  document.getElementById('urlInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleFetch();
+  });
+
+  document.getElementById('urlInput').addEventListener('paste', () => {
+    setTimeout(() => {
+      const val = document.getElementById('urlInput').value.trim();
+      if (isValidTiktok(val)) handleFetch();
+    }, 100);
+  });
+</script>
+</body>
+</html>
